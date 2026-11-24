@@ -362,13 +362,13 @@ async function askAiWithMedia(note, mediaItems) {
     mimeType: item.mimeType,
     dataBase64: item.dataBase64,
   }));
-  const response = await fetch(`${AI_BASE_URL}/ask-media`, {
+  const response = await fetch(`${AI_BASE_URL}/ask`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
       authorization: `Bearer ${aiToken}`,
     },
-    body: JSON.stringify({ note, images, history: historyPayload() }),
+    body: JSON.stringify({ question: note, images, history: historyPayload() }),
   });
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) throw new Error("AI service unavailable");
