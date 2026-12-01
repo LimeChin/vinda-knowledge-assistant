@@ -594,7 +594,7 @@ function showOpsWaiting(message, ticketId) {
   if (!card) return;
   card.innerHTML = `
     <div class="answer-level">◉ 已转维达运维助手</div>
-    <p class="answer-text">已发出，回复会直接出现在这张卡片里。（工单 ${escapeHtml(ticketId)}）</p>`;
+    <p class="answer-text">请稍等。</p>`;
 }
 
 async function pollOpsTicket(message, question, ticketId) {
@@ -627,7 +627,7 @@ async function pollOpsTicket(message, question, ticketId) {
         forgetPending(ticketId);
         card.innerHTML = `
           <div class="answer-level">◉ 工单已失效</div>
-          <p class="answer-text">${escapeHtml(error.message)}（工单 ${escapeHtml(ticketId)}）</p>`;
+          <p class="answer-text">${escapeHtml(error.message)}</p>`;
         return;
       }
       await wait(2000);
