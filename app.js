@@ -306,7 +306,7 @@ function answerQuestion(question) {
   const second = ranked[1];
   if (!best || best.score < 14) {
     return {
-      answer: "这个问题知识库里没有直接结论。我去维达运维助手里查一下，请稍等片刻。",
+      answer: "这次没有拿到结论。",
       level: "已转维达运维助手",
       sources: [],
       related: ranked.slice(0, 3).map((entry) => entry.item.title),
@@ -592,9 +592,7 @@ async function waitForTicket(ticketId) {
 function showOpsWaiting(message, ticketId) {
   const card = message.querySelector(".answer-card");
   if (!card) return;
-  card.innerHTML = `
-    <div class="answer-level">◉ 已转维达运维助手</div>
-    <p class="answer-text">请稍等。</p>`;
+  card.innerHTML = "";
 }
 
 async function pollOpsTicket(message, question, ticketId) {
@@ -734,10 +732,7 @@ async function showAnswer(question, mediaItems = []) {
     : "";
   message.innerHTML = `
     <div class="question-bubble">${escapeHtml(displayQuestion)}${mediaHtml}</div>
-    <div class="answer-card">
-      <div class="answer-level">◉ ${mediaItems.length ? "AI 正在解析图片/视频现象" : "AI 正在结合项目知识分析"}</div>
-      <p class="answer-text">${mediaItems.length ? "先描述页面现象，再发给知识库助手，请稍候…" : "正在查找相关代码结论，请稍候…"}</p>
-    </div>`;
+    <div class="answer-card"></div>`;
   conversation.appendChild(message);
   requestAnimationFrame(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }));
 
