@@ -351,7 +351,7 @@ async function askAi(question) {
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) throw new Error("AI service unavailable");
   const result = await response.json();
-  if (!response.ok || !result.answer) throw new Error(result.error || "AI request failed");
+  if (!response.ok || (!result.answer && !result.ticketId)) throw new Error(result.error || "AI request failed");
   return result;
 }
 
@@ -373,7 +373,7 @@ async function askAiWithMedia(note, mediaItems) {
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) throw new Error("AI service unavailable");
   const result = await response.json();
-  if (!response.ok || !result.answer) throw new Error(result.error || "媒体解析失败");
+  if (!response.ok || (!result.answer && !result.ticketId)) throw new Error(result.error || "媒体解析失败");
   return result;
 }
 
@@ -602,11 +602,12 @@ async function pollOpsTicket(message, question, ticketId) {
   message.dataset.opsGen = String(generation);
   rememberPending(ticketId, question);
   showOpsWaiting(message, ticketId);
-  while (message.dataset.opsGen === String(generation)) {
+  const deadline = Date.now() + 15 * 60 * 1000;
+  while (message.dataset.opsGen === String(generation) && Date.now() < deadline) {
     await pauseWhileHidden();
     if (message.dataset.opsGen !== String(generation)) return;
     try {
-      const ticket = await waitForTicket(ticketId);
+      const ticket = await fetchTicket(ticketId);
       if (message.dataset.opsGen !== String(generation)) return;
       if (ticket.status === "answered" && ticket.answer) {
         forgetPending(ticketId);
@@ -630,6 +631,7 @@ async function pollOpsTicket(message, question, ticketId) {
       }
       await wait(2000);
     }
+    await wait(3000);
   }
 }
 
