@@ -592,7 +592,9 @@ async function waitForTicket(ticketId) {
 function showOpsWaiting(message, ticketId) {
   const card = message.querySelector(".answer-card");
   if (!card) return;
-  card.innerHTML = "";
+  card.innerHTML = `
+    <div class="answer-level">◉ 维达运维助手正在查代码</div>
+    <p class="answer-text">答案会回到这个页面。只在 Grok 里回复还不会显示。</p>`;
 }
 
 async function pollOpsTicket(message, question, ticketId) {
@@ -633,6 +635,11 @@ async function pollOpsTicket(message, question, ticketId) {
     }
     await wait(3000);
   }
+  if (message.dataset.opsGen !== String(generation)) return;
+  forgetPending(ticketId);
+  card.innerHTML = `
+    <div class="answer-level">◉ 还没有回填</div>
+    <p class="answer-text">维达运维助手还没有把答案写回这张工单。页面只能显示回填后的内容。</p>`;
 }
 
 function resumePendingTickets() {
