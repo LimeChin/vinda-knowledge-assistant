@@ -74,8 +74,8 @@ function renderUnlock() {
   app.innerHTML = `
     <section class="unlock-shell">
       <form class="unlock-card" id="unlock-form">
-        <div class="brand-row"><div class="brand-icon" aria-hidden="true">✣</div><span>维达知识助手</span></div>
-        <span class="eyebrow">内部业务知识</span>
+        <div class="brand-row"><div class="brand-icon" aria-hidden="true">✣</div><span>维达运维助手</span></div>
+        <span class="eyebrow">按当前代码核查</span>
         <h1>先验证邀请码</h1>
         <p class="lead">验证后即可查询门店、拜访、审批、TPM、报表、海外订单等项目逻辑。</p>
         <label class="field-label" for="access-code">邀请码</label>
@@ -115,7 +115,7 @@ function renderChat() {
   app.innerHTML = `
     <section class="chat-shell">
       <header class="chat-header">
-        <div class="header-brand"><div class="brand-icon" aria-hidden="true">✣</div><div><strong>维达知识助手</strong><small id="connection-status">AI 增强连接中</small></div></div>
+        <div class="header-brand"><div class="brand-icon" aria-hidden="true">✣</div><div><strong>维达运维助手</strong><small id="connection-status">AI 增强连接中</small></div></div>
         <span class="internal-badge">内部使用</span>
       </header>
       <div class="conversation" id="conversation">
@@ -483,11 +483,11 @@ async function startAiSession(code) {
     if (!response.ok || !result.token) throw new Error(result.error || "AI session failed");
     aiToken = result.token;
     const status = document.querySelector("#connection-status");
-    if (status) status.textContent = "AI + 项目知识库";
+    if (status) status.textContent = "按当前代码核查";
   } catch (error) {
     aiToken = "";
     const status = document.querySelector("#connection-status");
-    if (status) status.textContent = "项目知识库已连接 · AI 暂不可用";
+    if (status) status.textContent = "运维助手暂不可用";
     throw error;
   }
 }
@@ -679,48 +679,7 @@ function renderAnswerCard(message, question, result) {
     ${result.derivedQuestion ? `<div class="derived-question">转问知识库：${escapeHtml(result.derivedQuestion)}</div>` : ""}
     ${followupHint ? `<div class="derived-question">结合上文理解为：${escapeHtml(followupHint)}</div>` : ""}
     <p class="answer-text">${escapeHtml(businessAnswer)}</p>
-    ${result.needsContext ? `<div class="context-box"><strong>继续确认需要</strong>${escapeHtml(result.needsContext)}</div>` : ""}
-    ${result.related?.length ? `<div class="related-row"><span class="related-label">相关问题</span>${result.related.map((item) => `<button class="related-button" type="button">${escapeHtml(item)}</button>`).join("")}</div>` : ""}
-    <div class="feedback-row">
-      <button class="feedback-button" type="button">没有解决</button>
-      <button class="ops-button" type="button">调用运维助手去查</button>
-      <p class="ops-error"></p>
-    </div>
-    <div class="escalation-box" hidden>
-      <strong>未解决时请补齐这些信息</strong>
-      <p>环境、账号或订单号、发生时间、页面名称和截图。未命中知识库时会转维达运维助手核查，结论会回到本对话框。</p>
-      <button class="copy-button" type="button">复制问题模板</button>
-    </div>`;
-  message.querySelectorAll(".related-button").forEach((button) => button.addEventListener("click", () => showAnswer(button.textContent.trim())));
-  const escalation = message.querySelector(".escalation-box");
-  message.querySelector(".feedback-button").addEventListener("click", () => {
-    escalation.hidden = !escalation.hidden;
-  });
-  const opsButton = message.querySelector(".ops-button");
-  const opsError = message.querySelector(".ops-error");
-  opsButton.addEventListener("click", async () => {
-    opsError.textContent = "";
-    opsButton.disabled = true;
-    opsButton.textContent = "正在转给运维助手…";
-    try {
-      const escalated = await requestOpsLookup(question, result);
-      pollOpsTicket(message, question, escalated.ticketId);
-    } catch (error) {
-      opsButton.disabled = false;
-      opsButton.textContent = "调用运维助手去查";
-      opsError.textContent = error?.message || "调用失败，请稍后再试";
-    }
-  });
-  message.querySelector(".copy-button").addEventListener("click", async (event) => {
-    const button = event.currentTarget;
-    const text = `维达助手未解决问题\n原问题：${question}\n现象描述：${result.phenomenon || ""}\n派生问题：${result.derivedQuestion || ""}\n助手匹配：${result.matchedTitle || result.title || "未匹配"}\n环境：\n账号/订单号：\n发生时间：\n页面现象：`;
-    try {
-      await navigator.clipboard.writeText(text);
-      button.textContent = "已复制，可以发给负责人";
-    } catch {
-      button.textContent = "复制失败，请截屏反馈";
-    }
-  });
+    ${result.needsContext ? `<div class="context-box"><strong>继续确认需要</strong>${escapeHtml(result.needsContext)}</div>` : ""}`;
 }
 
 function limitSentences(value, limit) {
@@ -751,7 +710,7 @@ async function showAnswer(question, mediaItems = []) {
       ? await askAiWithMedia(question, mediaItems)
       : await askAi(question);
     const status = document.querySelector("#connection-status");
-    if (status) status.textContent = "AI + 项目知识库";
+    if (status) status.textContent = "按当前代码核查";
   } catch (error) {
     if (mediaItems.length) {
       result = {
@@ -765,7 +724,7 @@ async function showAnswer(question, mediaItems = []) {
       result.level = `${result.level} · AI 暂不可用`;
     }
     const status = document.querySelector("#connection-status");
-    if (status) status.textContent = mediaItems.length ? "媒体解析异常" : "项目知识库已连接 · AI 暂不可用";
+    if (status) status.textContent = mediaItems.length ? "媒体解析异常" : "运维助手暂不可用";
   }
   renderAnswerCard(message, displayQuestion, result);
   requestAnimationFrame(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }));
